@@ -1,15 +1,15 @@
 .btn{
-appearance:none;
-border:none;
-background: linear-gradient(180deg, #ffd58f, #ffb347);
-padding: 14px 28px;
-border-radius: 18px;
-font-weight: 700;
-font-size: 18px;
-box-shadow: 0 8px 18px rgba(0,0,0,0.12), inset 0 -6px 12px rgba(255,180,80,0.2);
-cursor:pointer;
-transition: transform 150ms ease, box-shadow 150ms ease;
+    appearance:none;
+    border:none;
+    background: linear-gradient(180deg, #bfe439, #77e62d);
+    padding: 14px 28px;
+    border-radius: 18px;
+    font-weight: 700;
+    font-size: 18px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    cursor:pointer;
 }
 
-.btn:active{ transform: translateY(2px); box-shadow: 0 6px 12px rgba(0,0,0,0.12) 
+.btn:active{ 
+    box-shadow: 0 6px 12px rgba(0,0,0,0.12) 
 }

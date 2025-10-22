@@ -1,5 +1,7 @@
 .grid{
-display:grid;
-gap:18px;
-width: min(560px, 90vw);
+    display: grid;
+    gap: 18px;
+    /* width: min(560px, 90vw); */
+    margin: 0 auto;
+    justify-content: center;
 }

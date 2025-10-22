@@ -1,14 +1,30 @@
-.hole{
-background: radial-gradient(circle at 50% 30%, #4b2e1f, #2b1a13 60%);
-border-radius: 999px;
-height: 120px;
-display:flex;
-align-items:flex-end;
-justify-content:center;
-padding-bottom:8px;
-box-shadow: 0 6px 14px rgba(0,0,0,0.12), inset 0 8px 20px rgba(0,0,0,0.18);
+.hole {
+  position: relative;
+  background: radial-gradient(circle at 50% 50%, #960ab9, #670480 70%);
+  border: 2px solid rgba(0, 255, 200, 0.5);
+  border-radius: 50%;
+  height: 120px;
+  width: 120px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8px;
+  box-shadow:
+    0 0 20px rgba(139, 79, 207, 0.6),
+    inset 0 0 15px rgba(153, 0, 255, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-@media (max-width:480px){
-.hole{ height: 84px }
+.hole:hover {
+  transform: scale(1.05);
+  box-shadow:
+    0 0 30px rgba(204, 0, 255, 0.9),
+    inset 0 0 25px rgba(212, 0, 255, 0.5);
+}
+
+@media (max-width: 480px) {
+  .hole {
+    height: 84px;
+    width: 84px;
+  }
 }
