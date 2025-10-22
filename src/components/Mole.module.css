@@ -1,0 +1,17 @@
+.mole{
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.head{
+width:56px;
+height:56px;
+background: linear-gradient(180deg,#6b3f2b,#3d1f14);
+border-radius: 50%;
+box-shadow: 0 6px 12px rgba(0,0,0,0.18);
+}
+
+@media (max-width:480px){
+.head{ width:40px; height:40px }
+}

@@ -1,0 +1,5 @@
+.grid{
+display:grid;
+gap:18px;
+width: min(560px, 90vw);
+}

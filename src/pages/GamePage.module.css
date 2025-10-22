@@ -1,0 +1,24 @@
+.page{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:18px;
+}
+
+.header{
+width: min(560px, 90vw);
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.footer{ margin-top:6px; text-align:center }
+.hint{ color:#666; font-size:13px }
+.finish{
+margin-top:8px;
+padding:8px 14px;
+border-radius:12px;
+background:#fff;
+border:none;
+box-shadow:0 6px 12px rgba(0,0,0,0.06);
+}

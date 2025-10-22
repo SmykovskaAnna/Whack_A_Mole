@@ -1,0 +1,10 @@
+.page{ display:flex; align-items:center; justify-content:center }
+.card{
+background: white;
+padding:28px 36px;
+border-radius:14px;
+box-shadow:0 12px 30px rgba(0,0,0,0.08);
+text-align:center;
+}
+.title{ margin:0 0 8px 0 }
+.score{ margin:0 0 20px 0 }
