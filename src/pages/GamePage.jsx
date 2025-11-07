@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Formik, Form, Field } from 'formik'
 import * as Yup from 'yup'
 import styles from './GamePage.module.css'
@@ -9,17 +10,19 @@ import useGameLogic from '../hooks/GameLogic'
 
 const SettingsSchema = Yup.object().shape({
   gridSize: Yup.number().oneOf([3, 4]).required(),
-  speed: Yup.string().oneOf(['slow', 'normal', 'fast']).required()
+  speed: Yup.string().oneOf(['slow', 'normal', 'fast']).required(),
 })
 
-export default function GamePage({ onFinish }) {
+export default function GamePage() {
+  const { userId } = useParams()
+  const navigate = useNavigate()
+
   const [gameStarted, setGameStarted] = useState(false)
   const [settings, setSettings] = useState({
     gridSize: Number(localStorage.getItem('gridSize')) || 3,
-    speed: localStorage.getItem('speed') || 'normal'
+    speed: localStorage.getItem('speed') || 'normal',
   })
 
-  // Швидкість з налаштувань
   const moleSpeed =
     settings.speed === 'fast'
       ? 400
@@ -31,21 +34,19 @@ export default function GamePage({ onFinish }) {
     settings.gridSize,
     30,
     () => handleFinish(),
-    moleSpeed,
+    moleSpeed
   )
 
   const handleFinish = () => {
     setGameStarted(false)
-    onFinish(score)
+    navigate(`/user/${userId}/result`, { state: { score } })
   }
 
   return (
     <div className={styles.page}>
       {!gameStarted ? (
-        // ======= Форма налаштувань =======
         <div className={styles.settingsContainer}>
-          <h2>Game Settings ⚙️</h2>
-
+          <h2>Game Settings</h2>
           <Formik
             initialValues={settings}
             validationSchema={SettingsSchema}
@@ -65,7 +66,6 @@ export default function GamePage({ onFinish }) {
                     <option value={4}>4 × 4</option>
                   </Field>
                 </label>
-
                 <label>
                   Speed:
                   <Field as="select" name="speed" className={styles.select}>
@@ -74,7 +74,6 @@ export default function GamePage({ onFinish }) {
                     <option value="fast">Fast</option>
                   </Field>
                 </label>
-
                 <button type="submit" className={styles.startBtn}>
                   Start Game
                 </button>
@@ -83,23 +82,21 @@ export default function GamePage({ onFinish }) {
           </Formik>
         </div>
       ) : (
-        // ======= Ігрове поле =======
         <>
           <div className={styles.header}>
             <ScoreDisplay score={score} />
             <Timer time={time} />
           </div>
-
           <Grid
             rows={settings.gridSize}
             cols={settings.gridSize}
             moles={moles}
             onMoleClick={hitMole}
           />
-
           <div className={styles.footer}>
             <p className={styles.hint}>
-              Grid: {settings.gridSize}×{settings.gridSize} | Speed: {settings.speed}
+              Player: {userId} | Grid: {settings.gridSize}×{settings.gridSize} | Speed:{' '}
+              {settings.speed}
             </p>
             <button className={styles.finish} onClick={handleFinish}>
               END

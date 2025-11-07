@@ -1,22 +1,27 @@
-import React, { useState } from 'react'
+import React from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import StartPage from './pages/StartPage'
 import GamePage from './pages/GamePage'
 import ResultPage from './pages/ResultPage'
 
-export default function App(){
-// page: 'start' | 'game' | 'result'
-const [page, setPage] = useState('start')
-const [score, setScore] = useState(0)
+export default function App() {
+  return (
+    <Router>
+      <div className="app-container">
+        <Routes>
+          {/* Головна сторінка — введення userId */}
+          <Route path="/" element={<StartPage />} />
 
-const goStart = ()=> setPage('start')
-const goGame = ()=> setPage('game')
-const goResult = ()=> setPage('result')
+          {/* Ігрова сторінка з динамічним id */}
+          <Route path="/user/:userId/game" element={<GamePage />} />
 
-return (
-<div className="app-container">
-{page === 'start' && <StartPage onStart={()=> { setScore(0); goGame() }} />}
-{page === 'game' && <GamePage onFinish={(finalScore)=> { setScore(finalScore); goResult() }} />}
-{page === 'result' && <ResultPage score={score} onRestart={()=> goStart()} />}
-</div>
-)
+          {/* Результати гри */}
+          <Route path="/user/:userId/result" element={<ResultPage />} />
+
+          {/* Якщо сторінки не знайдено */}
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </div>
+    </Router>
+  )
 }

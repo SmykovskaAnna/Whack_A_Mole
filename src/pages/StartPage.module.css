@@ -1,26 +1,59 @@
-.page{
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.page {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #e6ffe6 0%, #ffffff 100%);
 }
 
-.card{
-    background: linear-gradient(180deg, rgba(255, 255, 255), rgb(255, 255, 255));
-    padding: 40px 36px;
-    border-radius: 18px;
-    text-align: center;
-    box-shadow: 0 18px 40px rgba(14,14,14,0.08);
-    border: 2px solid rgba(77, 236, 45, 0.6);
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255), rgb(255, 255, 255));
+  padding: 40px 36px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(14, 14, 14, 0.08);
+  border: 2px solid rgba(77, 236, 45, 0.6);
+  width: 340px;
 }
 
-.title{
-    margin:0 0 8px 0;
-    font-size: 36px;
+.title {
+  margin: 0 0 16px 0;
+  font-size: 36px;
+  color: #2e7d32;
 }
 
-.startButton{
-    font-size: 20px;
-    padding: 14px 32px;
-    border-radius: 24px;
+.input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  margin-bottom: 20px;
+  font-size: 18px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input:focus {
+  border-color: #4dec2d;
+}
+
+.startButton {
+  font-size: 20px;
+  padding: 14px 32px;
+  border-radius: 24px;
+  background-color: #4dec2d;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.startButton:hover {
+  background-color: #43c327;
+  transform: scale(1.05);
+}
+
+.startButton:active {
+  transform: scale(0.97);
 }
