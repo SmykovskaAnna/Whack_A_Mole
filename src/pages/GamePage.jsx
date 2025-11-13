@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
 import { Formik, Form, Field } from 'formik'
 import * as Yup from 'yup'
 import styles from './GamePage.module.css'
@@ -7,39 +8,33 @@ import Grid from '../components/Grid'
 import ScoreDisplay from '../components/ScoreDisplay'
 import Timer from '../components/Timer'
 import useGameLogic from '../hooks/GameLogic'
+import { setSettings, setScore, saveResult } from '../slices/gameSlice'
 
 const SettingsSchema = Yup.object().shape({
   gridSize: Yup.number().oneOf([3, 4]).required(),
   speed: Yup.string().oneOf(['slow', 'normal', 'fast']).required(),
+  timeLimit: Yup.number().min(10).max(120).required(),
 })
 
 export default function GamePage() {
-  const { userId } = useParams()
+  const { userId, gridSize, speed, score, timeLimit } = useSelector((state) => state.game)
+  const dispatch = useDispatch()
   const navigate = useNavigate()
-
   const [gameStarted, setGameStarted] = useState(false)
-  const [settings, setSettings] = useState({
-    gridSize: Number(localStorage.getItem('gridSize')) || 3,
-    speed: localStorage.getItem('speed') || 'normal',
-  })
 
-  const moleSpeed =
-    settings.speed === 'fast'
-      ? 400
-      : settings.speed === 'slow'
-      ? 1000
-      : 700
+  const moleSpeed = speed === 'fast' ? 400 : speed === 'slow' ? 1000 : 700
 
-  const { score, time, moles, hitMole } = useGameLogic(
-    settings.gridSize,
-    30,
+  const { time, moles, hitMole } = useGameLogic(
+    gridSize,
+    timeLimit, // используем выбранный таймер
     () => handleFinish(),
     moleSpeed
   )
 
   const handleFinish = () => {
     setGameStarted(false)
-    navigate(`/user/${userId}/result`, { state: { score } })
+    dispatch(saveResult())
+    navigate(`/user/${userId}/result`)
   }
 
   return (
@@ -48,12 +43,10 @@ export default function GamePage() {
         <div className={styles.settingsContainer}>
           <h2>Game Settings</h2>
           <Formik
-            initialValues={settings}
+            initialValues={{ gridSize, speed, timeLimit }}
             validationSchema={SettingsSchema}
             onSubmit={(values) => {
-              setSettings(values)
-              localStorage.setItem('gridSize', values.gridSize)
-              localStorage.setItem('speed', values.speed)
+              dispatch(setSettings(values))
               setGameStarted(true)
             }}
           >
@@ -74,9 +67,11 @@ export default function GamePage() {
                     <option value="fast">Fast</option>
                   </Field>
                 </label>
-                <button type="submit" className={styles.startBtn}>
-                  Start Game
-                </button>
+                <label>
+                  Time Limit (seconds):
+                  <Field type="number" name="timeLimit" min={10} className={styles.select} />
+                </label>
+                <button type="submit" className={styles.startBtn}>Start Game</button>
               </Form>
             )}
           </Formik>
@@ -87,20 +82,12 @@ export default function GamePage() {
             <ScoreDisplay score={score} />
             <Timer time={time} />
           </div>
-          <Grid
-            rows={settings.gridSize}
-            cols={settings.gridSize}
-            moles={moles}
-            onMoleClick={hitMole}
-          />
+          <Grid rows={gridSize} cols={gridSize} moles={moles} onMoleClick={hitMole} />
           <div className={styles.footer}>
             <p className={styles.hint}>
-              Player: {userId} | Grid: {settings.gridSize}×{settings.gridSize} | Speed:{' '}
-              {settings.speed}
+              Player: {userId} | Grid: {gridSize}×{gridSize} | Speed: {speed} | Time: {timeLimit}s
             </p>
-            <button className={styles.finish} onClick={handleFinish}>
-              END
-            </button>
+            <button className={styles.finish} onClick={handleFinish}>END</button>
           </div>
         </>
       )}

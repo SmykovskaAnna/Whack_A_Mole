@@ -4,7 +4,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #e6ffe6 0%, #ffffff 100%);
+  background: linear-gradient(180deg, #e9ffe9 0%, #ffffff 100%);
 }
 
 .card {
@@ -12,8 +12,8 @@
   padding: 40px 36px;
   border-radius: 18px;
   text-align: center;
-  box-shadow: 0 18px 40px rgba(14, 14, 14, 0.08);
-  border: 2px solid rgba(77, 236, 45, 0.6);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+  border: 2px solid rgba(77, 236, 45, 0.4);
   width: 340px;
 }
 
@@ -24,7 +24,7 @@
 }
 
 .input {
-  width: 100%;
+  width: 90%;
   padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid #ccc;
@@ -40,18 +40,19 @@
 
 .startButton {
   font-size: 20px;
-  padding: 14px 32px;
-  border-radius: 24px;
+  padding: 14px 36px;
+  border-radius: 30px;
   background-color: #4dec2d;
   color: white;
   border: none;
   cursor: pointer;
-  transition: background-color 0.3s, transform 0.2s;
+  font-weight: 600;
+  transition: all 0.2s ease;
 }
 
 .startButton:hover {
   background-color: #43c327;
-  transform: scale(1.05);
+  transform: translateY(-2px);
 }
 
 .startButton:active {

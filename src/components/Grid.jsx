@@ -15,7 +15,7 @@ export default function Grid({ rows = 3, cols = 3, moles = [], onMoleClick }) {
         <Hole
           key={i}
           index={i}
-          hasMole={moles[i]}           // показати чи є кріт
+          hasMole={moles[i]} // показати чи є кріт
           onClick={() => onMoleClick && onMoleClick(i)} // реакція на клік
         />
       ))}

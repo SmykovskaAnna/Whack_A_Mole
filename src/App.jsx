@@ -3,22 +3,18 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import StartPage from './pages/StartPage'
 import GamePage from './pages/GamePage'
 import ResultPage from './pages/ResultPage'
+import SettingsPage from './pages/SettingsPage'
 
 export default function App() {
   return (
     <Router>
       <div className="app-container">
         <Routes>
-          {/* Головна сторінка — введення userId */}
           <Route path="/" element={<StartPage />} />
-
-          {/* Ігрова сторінка з динамічним id */}
           <Route path="/user/:userId/game" element={<GamePage />} />
-
-          {/* Результати гри */}
           <Route path="/user/:userId/result" element={<ResultPage />} />
-
-          {/* Якщо сторінки не знайдено */}
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/results" element={<ResultPage />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </div>
