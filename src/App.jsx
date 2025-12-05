@@ -6,6 +6,8 @@ import ResultPage from './pages/ResultPage'
 import SettingsPage from './pages/SettingsPage'
 
 export default function App() {
+
+  
   return (
     <Router>
       <div className="app-container">
@@ -20,4 +22,6 @@ export default function App() {
       </div>
     </Router>
   )
+
+
 }
