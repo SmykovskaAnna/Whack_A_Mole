@@ -26,7 +26,7 @@ export default function GamePage() {
 
   const { time, moles, hitMole } = useGameLogic(
     gridSize,
-    timeLimit, // используем выбранный таймер
+    timeLimit,
     () => handleFinish(),
     moleSpeed
   )

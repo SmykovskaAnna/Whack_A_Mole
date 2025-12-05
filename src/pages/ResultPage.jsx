@@ -14,7 +14,7 @@ export default function ResultPage() {
     <div className={styles.page}>
       <div className={styles.card}>
         <h2 className={styles.title}>Game Over</h2>
-        
+
         <p className={styles.score}>
           {userId}, your score: <strong>{score}</strong>
         </p>
@@ -35,7 +35,6 @@ export default function ResultPage() {
                     <span>{r.date}</span>
                   </div>
                 </div>
-                
                 <div className={styles.resultRight}>
                   <span className={styles.scoreLabel}>Score</span>
                   <span className={styles.scoreValue}>{r.score}</span>
@@ -46,16 +45,17 @@ export default function ResultPage() {
         </div>
 
         <div className={styles.buttonWrapper}>
-            <Button
+          <Button
             onClick={() => {
-                dispatch(resetGame())
-                navigate('/')
+              dispatch(resetGame())
+              navigate('/game')
             }}
-            >
-            Back to Start
-            </Button>
+          >
+            Play Again
+          </Button>
         </div>
       </div>
     </div>
   )
 }
+  

@@ -38,16 +38,15 @@
   color: #2e7d32;
 }
 
-/* --- Заголовок списка --- */
 .subtitle {
-  text-align: center; /* ВЫРОВНЯЛ ПО ЦЕНТРУ */
+  text-align: center;
   font-size: 18px;
-  color: #2e7d32;     /* Сделал чуть зеленее для акцента */
+  color: #2e7d32;
   text-transform: uppercase;
   letter-spacing: 1.5px;
   font-weight: 700;
   margin-bottom: 15px;
-  border-top: 3px solid #eee; /* Линия-разделитель сверху */
+  border-top: 3px solid #eee;
   padding-top: 20px;
 }
 
@@ -58,10 +57,9 @@
   margin-bottom: 30px;
   max-height: 320px;
   overflow-y: auto;
-  padding: 5px; /* Отступ, чтобы тени не обрезались */
+  padding: 5px;
 }
 
-/* Скроллбар */
 .resultsContainer::-webkit-scrollbar {
   width: 6px;
 }
@@ -79,15 +77,14 @@
   padding: 20px;
 }
 
-/* --- Карточка результата --- */
+/* Результати */
 .resultRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
   
-  /* ЦВЕТ: Светло-мятный фон вместо белого */
   background: #e9fde3; 
-  border: 1px solid #dcedc8; /* Граница чуть темнее фона */
+  border: 1px solid #dcedc8; 
   
   padding: 10px 14px;
   border-radius: 16px;
@@ -96,7 +93,7 @@
 
 .resultRow:hover {
   transform: translateY(-2px);
-  background: #dce4dd; /* Чуть темнее при наведении */
+  background: #dce4dd;
   border-color: #4dec2d;
   box-shadow: 0 6px 15px rgba(76, 175, 80, 0.2);
 }
@@ -111,12 +108,12 @@
 .playerName {
   font-weight: 700;
   font-size: 16px;
-  color: #1b5e20; /* Темно-зеленый текст */
+  color: #1b5e20;
 }
 
 .resultMeta {
   font-size: 12px;
-  color: #66bb6a; /* Светло-зеленый для даты/времени */
+  color: #66bb6a;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -128,14 +125,12 @@
   opacity: 0.6;
 }
 
-/* --- Блок с очками (справа) --- */
 .resultRight {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   
-  /* Белый фон внутри цветной карточки для контраста */
   background: #ffffff; 
   
   padding: 6px 12px;
@@ -162,3 +157,4 @@
 .buttonWrapper {
     margin-top: 10px;
 }
+
