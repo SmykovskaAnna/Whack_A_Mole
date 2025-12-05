@@ -39,7 +39,7 @@ const gameSlice = createSlice({
       // Сортування
       state.results.sort((a, b) => b.score - a.score)
 
-      // Зберігаємо в LocalStorage
+      // Зберігаємо в LocalStorage!
       localStorage.setItem('results', JSON.stringify(state.results))
     },
     resetGame: (state) => {
