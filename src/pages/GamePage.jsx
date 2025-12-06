@@ -1,40 +1,73 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-import { Formik, Form, Field } from 'formik'
-import * as Yup from 'yup'
 import styles from './GamePage.module.css'
 import Grid from '../components/Grid'
 import ScoreDisplay from '../components/ScoreDisplay'
 import Timer from '../components/Timer'
 import useGameLogic from '../hooks/GameLogic'
 import { setSettings, setScore, saveResult } from '../slices/gameSlice'
-
-const SettingsSchema = Yup.object().shape({
-  gridSize: Yup.number().oneOf([3, 4]).required(),
-  speed: Yup.string().oneOf(['slow', 'normal', 'fast']).required(),
-  timeLimit: Yup.number().min(10).max(120).required(),
-})
+import SettingsForm from '../components/SettingsForm'
+import ModalPortal, { ModalButtons } from '/src/components/ModalPortal.jsx'
 
 export default function GamePage() {
-  const { userId, gridSize, speed, score, timeLimit } = useSelector((state) => state.game)
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const [gameStarted, setGameStarted] = useState(false)
+  const { userId, gridSize: storedGridSize, speed: storedSpeed, score: storedScore, timeLimit: storedTimeLimit } = useSelector((state) => state.game)
 
-  const moleSpeed = speed === 'fast' ? 400 : speed === 'slow' ? 1000 : 700
+  const saved = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('whack_settings') || 'null')
+    } catch (e) {
+      return null
+    }
+  })()
+
+  const initialSettings = {
+    gridSize: saved?.gridSize ?? storedGridSize ?? 3,
+    speed: saved?.speed ?? storedSpeed ?? 'normal',
+    timeLimit: saved?.timeLimit ?? storedTimeLimit ?? 30,
+  }
+
+  const [gameStarted, setGameStarted] = useState(false)
+  const [settings, setLocalSettings] = useState(initialSettings)
+  const [gameOverModal, setGameOverModal] = useState(false)
+  const [lastScore, setLastScore] = useState(0)
+
+  const moleSpeed = settings.speed === 'fast' ? 400 : settings.speed === 'slow' ? 1000 : 700
+
+  const onFinish = () => {
+    setGameStarted(false)
+    dispatch(saveResult())
+    setLastScore(storedScore)
+    setGameOverModal(true)
+  }
 
   const { time, moles, hitMole } = useGameLogic(
-    gridSize,
-    timeLimit,
-    () => handleFinish(),
+    settings.gridSize,
+    settings.timeLimit,
+    onFinish,
     moleSpeed
   )
 
-  const handleFinish = () => {
-    setGameStarted(false)
-    dispatch(saveResult())
-    navigate(`/user/${userId}/result`)
+  useEffect(() => {
+    localStorage.setItem('whack_settings', JSON.stringify(settings))
+  }, [settings])
+
+  const handleSettingsSubmit = (values) => {
+    dispatch(setSettings(values))
+    setLocalSettings(values)
+    setGameStarted(true)
+    dispatch(setScore(0))
+  }
+
+  const handleModalRestartSettings = () => {
+    setGameOverModal(false)
+  }
+
+  const handleModalGoToResults = () => {
+    setGameOverModal(false)
+    navigate(`/user/${userId}/results`)
   }
 
   return (
@@ -42,55 +75,42 @@ export default function GamePage() {
       {!gameStarted ? (
         <div className={styles.settingsContainer}>
           <h2>Game Settings</h2>
-          <Formik
-            initialValues={{ gridSize, speed, timeLimit }}
-            validationSchema={SettingsSchema}
+          <SettingsForm
+            initialValues={settings}
             onSubmit={(values) => {
-              dispatch(setSettings(values))
-              setGameStarted(true)
+              handleSettingsSubmit(values)
             }}
-          >
-            {() => (
-              <Form className={styles.form}>
-                <label>
-                  Grid Size:
-                  <Field as="select" name="gridSize" className={styles.select}>
-                    <option value={3}>3 × 3</option>
-                    <option value={4}>4 × 4</option>
-                  </Field>
-                </label>
-                <label>
-                  Speed:
-                  <Field as="select" name="speed" className={styles.select}>
-                    <option value="slow">Slow</option>
-                    <option value="normal">Normal</option>
-                    <option value="fast">Fast</option>
-                  </Field>
-                </label>
-                <label>
-                  Time Limit (seconds):
-                  <Field type="number" name="timeLimit" min={10} className={styles.select} />
-                </label>
-                <button type="submit" className={styles.startBtn}>Start Game</button>
-              </Form>
-            )}
-          </Formik>
+          />
         </div>
       ) : (
         <>
           <div className={styles.header}>
-            <ScoreDisplay score={score} />
+            <ScoreDisplay score={storedScore} />
             <Timer time={time} />
           </div>
-          <Grid rows={gridSize} cols={gridSize} moles={moles} onMoleClick={hitMole} />
+          <Grid rows={settings.gridSize} cols={settings.gridSize} moles={moles} onMoleClick={hitMole} />
           <div className={styles.footer}>
             <p className={styles.hint}>
-              Player: {userId} | Grid: {gridSize}×{gridSize} | Speed: {speed} | Time: {timeLimit}s
+              Player: {userId} | Grid: {settings.gridSize}×{settings.gridSize} | Speed: {settings.speed} | Time: {settings.timeLimit}s
             </p>
-            <button className={styles.finish} onClick={handleFinish}>END</button>
+            <button className={styles.finish} onClick={onFinish}>END</button>
           </div>
         </>
       )}
+
+      {gameOverModal && (
+  <ModalPortal onClose={() => setGameOverModal(false)}>
+    <div className={styles.modalContent}>
+      <h2>Round finished</h2>
+      <p>Your score: <strong>{storedScore}</strong></p>
+      <ModalButtons
+        onChangeSettings={() => { handleModalRestartSettings(); setGameStarted(false) }}
+        onGoToResults={handleModalGoToResults}
+      />
+    </div>
+  </ModalPortal>
+)}
+
     </div>
   )
 }

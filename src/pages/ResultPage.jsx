@@ -46,13 +46,13 @@ export default function ResultPage() {
 
         <div className={styles.buttonWrapper}>
           <Button
-            onClick={() => {
-              dispatch(resetGame())
-              navigate('/game')
-            }}
-          >
-            Play Again
-          </Button>
+  onClick={() => {
+    dispatch(resetGame())
+    navigate(`/user/${userId}/game`)
+  }}
+>
+  Play Again
+</Button>
         </div>
       </div>
     </div>
