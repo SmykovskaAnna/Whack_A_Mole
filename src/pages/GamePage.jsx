@@ -6,63 +6,70 @@ import Grid from '../components/Grid'
 import ScoreDisplay from '../components/ScoreDisplay'
 import Timer from '../components/Timer'
 import useGameLogic from '../hooks/GameLogic'
-import { setSettings, setScore, saveResult } from '../slices/gameSlice'
 import SettingsForm from '../components/SettingsForm'
-import ModalPortal, { ModalButtons } from '/src/components/ModalPortal.jsx'
+import ModalPortal, { ModalButtons } from '../components/ModalPortal.jsx'
+
+import { setSettings, setScore, startGame, endGame, resetGame } from '../store/slices/gameSlice'
+import { saveResult } from '../store/slices/resultsSlice'
 
 export default function GamePage() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const { userId, gridSize: storedGridSize, speed: storedSpeed, score: storedScore, timeLimit: storedTimeLimit } = useSelector((state) => state.game)
 
-  const saved = (() => {
+  const userId = useSelector((state) => state.user.userId)
+  const { settings, score: storedScore, isRunning } = useSelector((state) => state.game)
+
+  const savedSettings = (() => {
     try {
       return JSON.parse(localStorage.getItem('whack_settings') || 'null')
-    } catch (e) {
+    } catch {
       return null
     }
   })()
 
   const initialSettings = {
-    gridSize: saved?.gridSize ?? storedGridSize ?? 3,
-    speed: saved?.speed ?? storedSpeed ?? 'normal',
-    timeLimit: saved?.timeLimit ?? storedTimeLimit ?? 30,
+    gridSize: savedSettings?.gridSize ?? settings.gridSize,
+    speed: savedSettings?.speed ?? settings.speed,
+    timeLimit: savedSettings?.timeLimit ?? settings.timeLimit,
   }
 
-  const [gameStarted, setGameStarted] = useState(false)
-  const [settings, setLocalSettings] = useState(initialSettings)
+  const [localSettings, setLocalSettings] = useState(initialSettings)
   const [gameOverModal, setGameOverModal] = useState(false)
-  const [lastScore, setLastScore] = useState(0)
 
-  const moleSpeed = settings.speed === 'fast' ? 400 : settings.speed === 'slow' ? 1000 : 700
+  const moleSpeed = localSettings.speed === 'fast' ? 400 : localSettings.speed === 'slow' ? 1000 : 700
 
   const onFinish = () => {
-    setGameStarted(false)
-    dispatch(saveResult())
-    setLastScore(storedScore)
+    dispatch(endGame())
+    dispatch(saveResult({
+      userId,
+      score: storedScore,
+      timeLimit: localSettings.timeLimit,
+      date: new Date().toLocaleString(),
+    }))
     setGameOverModal(true)
   }
 
   const { time, moles, hitMole } = useGameLogic(
-    settings.gridSize,
-    settings.timeLimit,
+    localSettings.gridSize,
+    localSettings.timeLimit,
     onFinish,
     moleSpeed
   )
 
   useEffect(() => {
-    localStorage.setItem('whack_settings', JSON.stringify(settings))
-  }, [settings])
+    localStorage.setItem('whack_settings', JSON.stringify(localSettings))
+  }, [localSettings])
 
   const handleSettingsSubmit = (values) => {
     dispatch(setSettings(values))
     setLocalSettings(values)
-    setGameStarted(true)
     dispatch(setScore(0))
+    dispatch(startGame())
   }
 
   const handleModalRestartSettings = () => {
     setGameOverModal(false)
+    dispatch(resetGame())
   }
 
   const handleModalGoToResults = () => {
@@ -72,14 +79,12 @@ export default function GamePage() {
 
   return (
     <div className={styles.page}>
-      {!gameStarted ? (
+      {!isRunning ? (
         <div className={styles.settingsContainer}>
           <h2>Game Settings</h2>
           <SettingsForm
-            initialValues={settings}
-            onSubmit={(values) => {
-              handleSettingsSubmit(values)
-            }}
+            initialValues={localSettings}
+            onSubmit={handleSettingsSubmit}
           />
         </div>
       ) : (
@@ -88,10 +93,10 @@ export default function GamePage() {
             <ScoreDisplay score={storedScore} />
             <Timer time={time} />
           </div>
-          <Grid rows={settings.gridSize} cols={settings.gridSize} moles={moles} onMoleClick={hitMole} />
+          <Grid rows={localSettings.gridSize} cols={localSettings.gridSize} moles={moles} onMoleClick={hitMole} />
           <div className={styles.footer}>
             <p className={styles.hint}>
-              Player: {userId} | Grid: {settings.gridSize}×{settings.gridSize} | Speed: {settings.speed} | Time: {settings.timeLimit}s
+              Player: {userId} | Grid: {localSettings.gridSize}×{localSettings.gridSize} | Speed: {localSettings.speed} | Time: {localSettings.timeLimit}s
             </p>
             <button className={styles.finish} onClick={onFinish}>END</button>
           </div>
@@ -99,18 +104,17 @@ export default function GamePage() {
       )}
 
       {gameOverModal && (
-  <ModalPortal onClose={() => setGameOverModal(false)}>
-    <div className={styles.modalContent}>
-      <h2>Round finished</h2>
-      <p>Your score: <strong>{storedScore}</strong></p>
-      <ModalButtons
-        onChangeSettings={() => { handleModalRestartSettings(); setGameStarted(false) }}
-        onGoToResults={handleModalGoToResults}
-      />
-    </div>
-  </ModalPortal>
-)}
-
+        <ModalPortal onClose={() => setGameOverModal(false)}>
+          <div className={styles.modalContent}>
+            <h2>Round finished</h2>
+            <p>Your score: <strong>{storedScore}</strong></p>
+            <ModalButtons
+              onChangeSettings={handleModalRestartSettings}
+              onGoToResults={handleModalGoToResults}
+            />
+          </div>
+        </ModalPortal>
+      )}
     </div>
   )
 }

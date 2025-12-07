@@ -3,12 +3,19 @@ import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import styles from './ResultPage.module.css'
 import Button from '../components/Button'
-import { resetGame } from '../slices/gameSlice'
+import { resetGame } from '../store/slices/gameSlice'
 
 export default function ResultPage() {
-  const { userId, score, results } = useSelector((state) => state.game)
-  const navigate = useNavigate()
+  const userId = useSelector((state) => state.user.userId)
+  const score = useSelector((state) => state.game.score)
+  const results = useSelector((state) => state.results.list)
   const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  const handlePlayAgain = () => {
+    dispatch(resetGame())
+    navigate(`/user/${userId}/game`)
+  }
 
   return (
     <div className={styles.page}>
@@ -45,17 +52,9 @@ export default function ResultPage() {
         </div>
 
         <div className={styles.buttonWrapper}>
-          <Button
-  onClick={() => {
-    dispatch(resetGame())
-    navigate(`/user/${userId}/game`)
-  }}
->
-  Play Again
-</Button>
+          <Button onClick={handlePlayAgain}>Play Again</Button>
         </div>
       </div>
     </div>
   )
 }
-  

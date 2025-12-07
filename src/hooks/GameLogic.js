@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { setScore } from '../slices/gameSlice'
+import { setScore } from '/src/store/slices/gameSlice'
 import useTimer from './TimerLogic'
 import useMoles from './MoleLogic'
 
